@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tagline Showdown</title>
+<style>
+  :root{
+    --bg:#14122b; --card:#221f45; --ink:#f7f4ff; --muted:#b9b3dd;
+    --accent:#ffcc33; --accent2:#ff5c8a; --good:#2ecc71; --bad:#ff4d4d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(circle at 20% 0%,#2c2763 0%,var(--bg) 60%);
+    color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    padding:24px 16px;
+  }
+  .wrap{width:100%;max-width:560px;flex:1;display:flex;flex-direction:column;justify-content:center}
+  .card{background:var(--card);border-radius:20px;padding:28px 22px;box-shadow:0 12px 40px rgba(0,0,0,.35);border:2px solid rgba(255,204,51,.15)}
+  .hidden{display:none}
+  h1{font-size:2.4rem;line-height:1.05;font-weight:900;letter-spacing:-.5px;text-align:center}
+  h1 span{color:var(--accent)}
+  .tag{color:var(--muted);text-align:center;margin:12px 0 24px;font-size:1.05rem}
+  .big-emoji{font-size:3.5rem;text-align:center;margin-bottom:10px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:14px}
+  .btn-primary{
+    display:block;width:100%;padding:16px;font-size:1.2rem;font-weight:800;
+    background:var(--accent);color:#1b1640;box-shadow:0 5px 0 #c99a10;transition:transform .08s
+  }
+  .btn-primary:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a10}
+  .best{text-align:center;color:var(--muted);margin-top:16px;font-size:.95rem}
+  .best b{color:var(--accent)}
+  .topbar{display:flex;justify-content:space-between;font-weight:700;font-size:.95rem;color:var(--muted);margin-bottom:8px}
+  .topbar b{color:var(--ink)}
+  .progress{height:10px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+  .label{font-size:.8rem;text-transform:uppercase;letter-spacing:2px;color:var(--accent2);font-weight:800;text-align:center}
+  .slogan{font-size:1.65rem;font-weight:800;text-align:center;margin:10px 0 24px;line-height:1.25}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choice{
+    padding:16px 10px;font-size:1.05rem;font-weight:700;background:#2f2b5e;color:var(--ink);
+    border:2px solid rgba(255,255,255,.12);transition:background .15s,transform .08s
+  }
+  .choice:hover:not(:disabled){background:#3b3675}
+  .choice:active:not(:disabled){transform:scale(.97)}
+  .choice:disabled{cursor:default}
+  .choice.correct{background:var(--good);border-color:var(--good);color:#06240f}
+  .choice.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+  .choice.dim{opacity:.45}
+  .feedback{text-align:center;font-weight:700;margin:18px 0 12px;min-height:1.4em}
+  .feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
+  .score-big{font-size:4rem;font-weight:900;text-align:center;color:var(--accent);line-height:1}
+  .score-big small{font-size:1.6rem;color:var(--muted)}
+  .rank{font-size:1.5rem;font-weight:800;text-align:center;margin:10px 0 6px}
+  .insight{text-align:center;color:var(--muted);margin:14px 0 24px;font-size:1rem;line-height:1.45}
+  .newbest{text-align:center;color:var(--accent2);font-weight:800;margin-top:4px}
+  footer{margin-top:20px;font-size:.85rem;color:var(--muted);text-align:center}
+  @media (max-width:420px){
+    h1{font-size:2rem}
+    .slogan{font-size:1.35rem}
+    .choices{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START -->
+  <section id="start" class="card">
+    <div class="big-emoji">📣</div>
+    <h1>Tagline <span>Showdown</span></h1>
+    <p class="tag">8 famous slogans. 4 brands each. How many can you match?</p>
+    <button class="btn-primary" id="playBtn">▶ Play</button>
+    <p class="best" id="bestStart"></p>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="card hidden">
+    <div class="topbar">
+      <span>Round <b id="roundNum">1</b> / 8</span>
+      <span>Score <b id="scoreNum">0</b></span>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="label">Who said it?</div>
+    <div class="slogan" id="slogan"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-primary hidden" id="nextBtn">Next →</button>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="card hidden">
+    <div class="big-emoji" id="endEmoji">🏆</div>
+    <div class="score-big"><span id="finalScore">0</span><small> / 8</small></div>
+    <div class="rank" id="rankTitle"></div>
+    <div class="newbest hidden" id="newBest">New best score this visit!</div>
+    <p class="insight" id="insight"></p>
+    <button class="btn-primary" id="againBtn">↻ Play again</button>
+    <p class="best" id="bestEnd"></p>
+  </section>
+
+</div>
+<footer>Class demo. Nothing you type is sent or saved.</footer>
+
+<script>
+  // Real, well-known slogans, each matched to its brand
+  const SLOGANS = [
+    { s: "Just Do It.", b: "Nike" },
+    { s: "Think Different.", b: "Apple" },
+    { s: "I'm Lovin' It", b: "McDonald's" },
+    { s: "Finger Lickin' Good", b: "KFC" },
+    { s: "Melts in your mouth, not in your hands", b: "M&M's" },
+    { s: "Red Bull Gives You Wings", b: "Red Bull" },
+    { s: "Have a Break, Have a Kit Kat", b: "Kit Kat" },
+    { s: "Because You're Worth It", b: "L'Oréal" },
+    { s: "Taste the Rainbow", b: "Skittles" },
+    { s: "Eat Fresh", b: "Subway" },
+    { s: "The Ultimate Driving Machine", b: "BMW" },
+    { s: "Impossible Is Nothing", b: "Adidas" },
+    { s: "What's in your wallet?", b: "Capital One" },
+    { s: "Think Outside the Bun", b: "Taco Bell" },
+    { s: "Like a good neighbor, State Farm is there", b: "State Farm" },
+    { s: "Open Happiness", b: "Coca-Cola" }
+  ];
+  const ROUNDS = 8;
+
+  const RANKS = [
+    { min: 8, title: "Chief Marketing Legend", emoji: "🏆" },
+    { min: 6, title: "Brand Whisperer", emoji: "🌟" },
+    { min: 4, title: "Ad Break Regular", emoji: "📺" },
+    { min: 2, title: "Casual Channel Surfer", emoji: "🛋️" },
+    { min: 0, title: "Ad-Blocker Champion", emoji: "🙈" }
+  ];
+
+  const INSIGHTS = [
+    "Slogans stick when they're short, rhythmic, and repeated for years until the brand owns the phrase.",
+    "The best taglines tie one simple promise to one brand, then repeat it everywhere the customer looks.",
+    "Rhyme, rhythm, and a clear benefit make a slogan easy to remember and hard to separate from its brand."
+  ];
+
+  let best = 0;          // resets on reload — not stored anywhere
+  let rounds = [], idx = 0, score = 0;
+
+  const $ = id => document.getElementById(id);
+  const shuffle = arr => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  function show(id){
+    ["start","game","end"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  }
+
+  function updateBest(){
+    const txt = best > 0 ? `Best score this visit: <b>${best} / ${ROUNDS}</b>` : "";
+    $("bestStart").innerHTML = txt;
+    $("bestEnd").innerHTML = txt;
+  }
+
+  function startGame(){
+    const picked = shuffle(SLOGANS).slice(0, ROUNDS);
+    rounds = picked.map(item => {
+      const wrong = shuffle(SLOGANS.filter(x => x.b !== item.b)).slice(0, 3).map(x => x.b);
+      return { slogan: item.s, answer: item.b, options: shuffle([item.b, ...wrong]) };
+    });
+    idx = 0; score = 0;
+    show("game");
+    renderRound();
+  }
+
+  function renderRound(){
+    const r = rounds[idx];
+    $("roundNum").textContent = idx + 1;
+    $("scoreNum").textContent = score;
+    $("bar").style.width = (idx / ROUNDS * 100) + "%";
+    $("slogan").textContent = "“" + r.slogan + "”";
+    $("feedback").textContent = "";
+    $("feedback").className = "feedback";
+    $("nextBtn").classList.add("hidden");
+    const box = $("choices");
+    box.innerHTML = "";
+    r.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "choice";
+      btn.textContent = opt;
+      btn.addEventListener("click", () => pick(btn, opt));
+      box.appendChild(btn);
+    });
+  }
+
+  function pick(btn, opt){
+    const r = rounds[idx];
+    const buttons = [...$("choices").children];
+    buttons.forEach(b => b.disabled = true);
+    if (opt === r.answer){
+      score++;
+      btn.classList.add("correct");
+      $("feedback").textContent = "✅ Nailed it!";
+      $("feedback").className = "feedback ok";
+    } else {
+      btn.classList.add("wrong");
+      buttons.forEach(b => { if (b.textContent === r.answer) b.classList.add("correct"); });
+      $("feedback").textContent = "❌ That one belongs to " + r.answer + ".";
+      $("feedback").className = "feedback no";
+    }
+    buttons.forEach(b => {
+      if (!b.classList.contains("correct") && !b.classList.contains("wrong")) b.classList.add("dim");
+    });
+    $("scoreNum").textContent = score;
+    $("bar").style.width = ((idx + 1) / ROUNDS * 100) + "%";
+    $("nextBtn").textContent = idx === ROUNDS - 1 ? "See results →" : "Next →";
+    $("nextBtn").classList.remove("hidden");
+  }
+
+  function next(){
+    idx++;
+    if (idx < ROUNDS) renderRound(); else endGame();
+  }
+
+  function endGame(){
+    const rank = RANKS.find(r => score >= r.min);
+    $("finalScore").textContent = score;
+    $("rankTitle").textContent = rank.title;
+    $("endEmoji").textContent = rank.emoji;
+    $("insight").textContent = INSIGHTS[Math.floor(Math.random() * INSIGHTS.length)];
+    const isNew = score > best;
+    if (isNew) best = score;
+    $("newBest").classList.toggle("hidden", !isNew || score === 0);
+    updateBest();
+    show("end");
+  }
+
+  $("playBtn").addEventListener("click", startGame);
+  $("nextBtn").addEventListener("click", next);
+  $("againBtn").addEventListener("click", startGame);
+  updateBest();
+</script>
+</body>
+</html>
